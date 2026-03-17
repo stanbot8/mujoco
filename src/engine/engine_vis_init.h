@@ -39,6 +39,13 @@ MJAPI void mjv_makeScene(const mjModel* m, mjvScene* scn, int maxgeom);
 // free abstract scene
 MJAPI void mjv_freeScene(mjvScene* scn);
 
+// add a depth-tested line to the scene overlay
+MJAPI void mjv_addLine(mjvScene* scn, const float from[3], const float to[3],
+                       const float rgba[4]);
+
+// clear all overlay lines
+MJAPI void mjv_resetLines(mjvScene* scn);
+
 // set default visualization options
 MJAPI void mjv_defaultOption(mjvOption* vopt);
 

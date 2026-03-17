@@ -348,6 +348,12 @@ struct mjvScene_ {                // abstract scene passed to OpenGL renderer
   float    rotate[4];             // model quaternion rotation
   float    scale;                 // model scaling
 
+  // user line overlay (depth-tested, no maxgeom limit)
+  int      nline;                 // number of lines currently in buffer
+  int      maxline;               // allocated capacity
+  float*   linevert;              // line endpoints: 6 floats per line (x0,y0,z0,x1,y1,z1)
+  float*   linergba;              // line colors: 4 floats per line (r,g,b,a)
+
   // OpenGL rendering effects
   int      stereo;                // stereoscopic rendering (mjtStereo)
   mjtByte  flags[mjNRNDFLAG];     // rendering flags (indexed by mjtRndFlag)

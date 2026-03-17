@@ -140,6 +140,15 @@ void mjv_makeScene(const mjModel* m, mjvScene* scn, int maxgeom) {
     }
   }
 
+  // allocate line overlay buffers (start with 1024, grows dynamically)
+  scn->maxline = 1024;
+  scn->nline = 0;
+  scn->linevert = (float*) mju_malloc(scn->maxline * 6 * sizeof(float));
+  scn->linergba = (float*) mju_malloc(scn->maxline * 4 * sizeof(float));
+  if (!scn->linevert || !scn->linergba) {
+    mjERROR("could not allocate line buffers");
+  }
+
   // set default OpenGL options
   for (int i=0; i < mjNRNDFLAG; i++) {
     scn->flags[i] = (mjRNDSTRING[i][1][0] == '1');
@@ -301,6 +310,9 @@ void mjv_freeScene(mjvScene* scn) {
   mju_free(scn->skinvert);
   mju_free(scn->skinnormal);
 
+  mju_free(scn->linevert);
+  mju_free(scn->linergba);
+
   // clear data structure
   mjv_defaultScene(scn);
 }
@@ -309,6 +321,51 @@ void mjv_freeScene(mjvScene* scn) {
 // set default scene
 void mjv_defaultScene(mjvScene* scn) {
   memset(scn, 0, sizeof(mjvScene));
+}
+
+
+// clear all overlay lines
+void mjv_resetLines(mjvScene* scn) {
+  scn->nline = 0;
+}
+
+
+// add a depth-tested line to the scene overlay
+void mjv_addLine(mjvScene* scn, const float from[3], const float to[3],
+                 const float rgba[4]) {
+  // grow buffers if needed
+  if (scn->nline >= scn->maxline) {
+    int newmax = scn->maxline > 0 ? scn->maxline * 2 : 1024;
+    float* newvert = (float*) mju_malloc(newmax * 6 * sizeof(float));
+    float* newrgba = (float*) mju_malloc(newmax * 4 * sizeof(float));
+    if (!newvert || !newrgba) {
+      mju_free(newvert);
+      mju_free(newrgba);
+      return;
+    }
+    if (scn->nline > 0) {
+      memcpy(newvert, scn->linevert, scn->nline * 6 * sizeof(float));
+      memcpy(newrgba, scn->linergba, scn->nline * 4 * sizeof(float));
+    }
+    mju_free(scn->linevert);
+    mju_free(scn->linergba);
+    scn->linevert = newvert;
+    scn->linergba = newrgba;
+    scn->maxline = newmax;
+  }
+
+  int i = scn->nline;
+  scn->linevert[6*i+0] = from[0];
+  scn->linevert[6*i+1] = from[1];
+  scn->linevert[6*i+2] = from[2];
+  scn->linevert[6*i+3] = to[0];
+  scn->linevert[6*i+4] = to[1];
+  scn->linevert[6*i+5] = to[2];
+  scn->linergba[4*i+0] = rgba[0];
+  scn->linergba[4*i+1] = rgba[1];
+  scn->linergba[4*i+2] = rgba[2];
+  scn->linergba[4*i+3] = rgba[3];
+  scn->nline++;
 }
 
 

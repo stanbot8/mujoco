@@ -797,6 +797,14 @@ MJAPI void mjv_makeScene(const mjModel* m, mjvScene* scn, int maxgeom);
 // Free abstract scene.
 MJAPI void mjv_freeScene(mjvScene* scn);
 
+// Add a depth-tested line to the scene overlay (grows dynamically, no maxgeom limit).
+// Call after mjv_updateScene. Lines are rendered with depth testing during mjr_render.
+MJAPI void mjv_addLine(mjvScene* scn, const float from[3], const float to[3],
+                       const float rgba[4]);
+
+// Clear all overlay lines. Call once per frame before adding new lines.
+MJAPI void mjv_resetLines(mjvScene* scn);
+
 // Update entire scene given model state.
 MJAPI void mjv_updateScene(const mjModel* m, mjData* d, const mjvOption* opt,
                            const mjvPerturb* pert, mjvCamera* cam, int catmask, mjvScene* scn);

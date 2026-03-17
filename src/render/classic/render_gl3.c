@@ -1434,6 +1434,28 @@ void mjr_render(mjrRect viewport, mjvScene* scn, const mjrContext* con) {
       glDisable(GL_LIGHT0+i);
     }
 
+    //------------------------------------ user line overlay
+
+    if (scn->nline > 0) {
+      glDisable(GL_LIGHTING);
+      glDisable(GL_TEXTURE_2D);
+      glEnable(GL_BLEND);
+      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+      glDepthFunc(GL_GEQUAL);
+      glLineWidth(con->lineWidth > 0 ? con->lineWidth : 1.5f);
+
+      glBegin(GL_LINES);
+      for (int i = 0; i < scn->nline; i++) {
+        glColor4fv(scn->linergba + 4*i);
+        glVertex3fv(scn->linevert + 6*i);
+        glVertex3fv(scn->linevert + 6*i + 3);
+      }
+      glEnd();
+
+      glDisable(GL_BLEND);
+      glEnable(GL_LIGHTING);
+    }
+
     //------------------------------------ label rendering
 
     // render text labels if present
