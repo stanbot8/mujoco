@@ -253,6 +253,7 @@ struct mjvGeom_ {                 // abstract geom
   float    camdist;               // distance to camera (used by sorter)
   float    modelrbound;           // geom rbound from model, 0 if not model geom
   mjtByte  transparent;           // treat geom as transparent
+  mjtByte  wireframe;             // 0: normal, 1: wireframe overlay, 2: wireframe only
 };
 typedef struct mjvGeom_ mjvGeom;
 

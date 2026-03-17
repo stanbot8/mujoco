@@ -1149,14 +1149,15 @@ void mjr_render(mjrRect viewport, mjvScene* scn, const mjrContext* con) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE);
     for (int i=0; i < ngeom; i++)
-      if (isReflective(scn->geoms+i)) {
+      if (isReflective(scn->geoms+i) && scn->geoms[i].wireframe != 2) {
         renderGeom(scn->geoms+i, mjrRND_NORMAL, headpos, scn, con);
       }
     glDisable(GL_BLEND);
 
-    // render remaining opaque geoms
+    // render remaining opaque geoms (skip wireframe-only)
     for (int i=0; i < ngeom; i++) {
-      if (!scn->geoms[i].transparent && !isReflective(scn->geoms+i)) {
+      if (!scn->geoms[i].transparent && !isReflective(scn->geoms+i)
+          && scn->geoms[i].wireframe != 2) {
         renderGeom(scn->geoms+i, mjrRND_NORMAL, headpos, scn, con);
       }
     }
@@ -1432,6 +1433,43 @@ void mjr_render(mjrRect viewport, mjvScene* scn, const mjrContext* con) {
     // disable lights
     for (int i=0; i < nlight; i++) {
       glDisable(GL_LIGHT0+i);
+    }
+
+    //------------------------------------ per-geom wireframe pass
+
+    // render wireframe for geoms with wireframe flag (1=overlay, 2=wireframe only)
+    {
+      int has_wireframe = 0;
+      for (int i=0; i < ngeom; i++) {
+        if (scn->geoms[i].wireframe) { has_wireframe = 1; break; }
+      }
+      if (has_wireframe) {
+        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+        glEnable(GL_POLYGON_OFFSET_LINE);
+        glPolygonOffset(-1.0f, -1.0f);
+        glDisable(GL_LIGHTING);
+        glDepthFunc(GL_GEQUAL);
+        glLineWidth(con->lineWidth > 0 ? con->lineWidth : 1.0f);
+
+        for (int i=0; i < ngeom; i++) {
+          if (scn->geoms[i].wireframe) {
+            mjvGeom wgeom = scn->geoms[i];
+            wgeom.rgba[0] = 1.0f; wgeom.rgba[1] = 1.0f;
+            wgeom.rgba[2] = 0.0f; wgeom.rgba[3] = 1.0f;
+            wgeom.emission = 1.0f;
+            wgeom.matid = -1;
+            wgeom.wireframe = 0;
+            renderGeom(&wgeom, mjrRND_NORMAL, headpos, scn, con);
+          }
+        }
+
+        glEnable(GL_LIGHTING);
+        glDisable(GL_POLYGON_OFFSET_LINE);
+        glPolygonOffset(0, 0);
+        glDepthFunc(GL_GEQUAL);
+        glPolygonMode(GL_FRONT_AND_BACK,
+                      scn->flags[mjRND_WIREFRAME] ? GL_LINE : GL_FILL);
+      }
     }
 
     //------------------------------------ label rendering
